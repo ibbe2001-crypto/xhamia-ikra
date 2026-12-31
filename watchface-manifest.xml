@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.hardware.type.watch" android:required="true"/>
+    <application android:label="Xhamia IKRA" android:hasCode="false">
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="true"/>
+        <property android:name="android.wear.watchface" android:resource="@raw/watchface"/>
+    </application>
+</manifest>
