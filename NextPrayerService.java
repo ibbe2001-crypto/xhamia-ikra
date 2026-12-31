@@ -23,5 +23,5 @@ public class NextPrayerService extends ComplicationDataSourceService {
       .setTitle(new PlainComplicationText.Builder(title).build()).build();
   }
   public ComplicationData getPreviewData(@NonNull ComplicationType type){ return build(); }
-  public void onComplicationRequest(@NonNull ComplicationRequest request,@NonNull ComplicationRequestListener listener){ listener.onComplicationData(build()); }
+  public void onComplicationRequest(@NonNull ComplicationRequest request,@NonNull ComplicationRequestListener listener){ try{ listener.onComplicationData(build()); }catch(Exception e){} }
 }
