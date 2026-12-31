@@ -19,9 +19,11 @@ jobs:
           cp MainActivity.java app/src/main/java/com/xhamiaikra/watch/
           cp NextPrayerService.java app/src/main/java/com/xhamiaikra/watch/
           cp kohet.json app/src/main/assets/
+          cp AndroidManifest.xml app/src/main/
           cp watchface.xml watchface/src/main/res/raw/
           cp watch_face_info.xml watchface/src/main/res/xml/
           cp watchface-manifest.xml watchface/src/main/AndroidManifest.xml
+          sed -i 's#</application>#<property android:name="android.wear.watchface.format.version" android:value="1"/></application>#' watchface/src/main/AndroidManifest.xml
           cat > watchface/src/main/res/drawable/preview.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
