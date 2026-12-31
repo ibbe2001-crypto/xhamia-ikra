@@ -9,12 +9,22 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: 8.7 }
-      - name: Ordna filer och bygg
+      - name: Ordna filer och bygg app och urtavla
         run: |
           mkdir -p app/src/main/java/com/xhamiaikra/watch app/src/main/assets
-          mv MainActivity.java app/src/main/java/com/xhamiaikra/watch/
-          mv AndroidManifest.xml app/src/main/
-          mv kohet.json app/src/main/assets/
+          mkdir -p watchface/src/main/res/raw
+          cp MainActivity.java app/src/main/java/com/xhamiaikra/watch/
+          cp NextPrayerService.java app/src/main/java/com/xhamiaikra/watch/
+          cp AndroidManifest.xml app/src/main/
+          cp kohet.json app/src/main/assets/
+          cp watchface.xml watchface/src/main/res/raw/
+          cp watchface-manifest.xml watchface/src/main/AndroidManifest.xml
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "XhamiaIKRA"
+          include(":app", ":watchface")
+          EOF
           cat > build.gradle.kts <<'EOF'
           plugins { id("com.android.application") version "8.5.2" apply false }
           EOF
@@ -23,11 +33,26 @@ jobs:
           android {
               namespace = "com.xhamiaikra.watch"
               compileSdk = 34
-              defaultConfig { applicationId = "com.xhamiaikra.watch"; minSdk = 30; targetSdk = 34; versionCode = 1; versionName = "1.0" }
+              defaultConfig { applicationId = "com.xhamiaikra.watch"; minSdk = 30; targetSdk = 34; versionCode = 2; versionName = "2.0" }
               compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
           }
-          dependencies { implementation("androidx.wear:wear:1.3.0") }
+          dependencies {
+              implementation("androidx.wear:wear:1.3.0")
+              implementation("androidx.wear.watchface:watchface-complications-data-source:1.2.1")
+          }
           EOF
-          gradle assembleDebug --stacktrace
+          cat > watchface/build.gradle.kts <<'EOF'
+          plugins { id("com.android.application") }
+          android {
+              namespace = "com.xhamiaikra.watchface"
+              compileSdk = 34
+              defaultConfig { applicationId = "com.xhamiaikra.watch.face"; minSdk = 30; targetSdk = 34; versionCode = 1; versionName = "1.0" }
+          }
+          EOF
+          gradle :app:assembleDebug :watchface:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: XhamiaIKRA-APK, path: app/build/outputs/apk/debug/app-debug.apk }
+        with:
+          name: XhamiaIKRA-APK
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            watchface/build/outputs/apk/debug/watchface-debug.apk
