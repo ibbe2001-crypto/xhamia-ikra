@@ -9,64 +9,18 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: 8.7 }
-      - name: Ordna filer och bygg app och urtavla
+      - name: Bygg app och urtavla
         run: |
-          mkdir -p app/src/main/java/com/xhamiaikra/watch app/src/main/assets
-          mkdir -p watchface/src/main/res/raw
-          cp MainActivity.java app/src/main/java/com/xhamiaikra/watch/
-          cp NextPrayerService.java app/src/main/java/com/xhamiaikra/watch/
+          mkdir -p app/src/main/java/com/xhamiaikra/watch app/src/main/assets watchface/src/main/res/raw
+          cp MainActivity.java NextPrayerService.java app/src/main/java/com/xhamiaikra/watch/
           cp kohet.json app/src/main/assets/
           cp watchface.xml watchface/src/main/res/raw/
           cp watchface-manifest.xml watchface/src/main/AndroidManifest.xml
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http:                                       
-              <uses-feature android:name="android.hardware.type.watch" />
-              <uses-permission android:name="android.permission.VIBRATE" />
-              <uses-permission android:name="android.permission.WAKE_LOCK" />
-              <application android:label="Xhamia IKRA" android:theme="@android:style/Theme.Material.NoActionBar">
-                  <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
-                  <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait">
-                      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-                  </activity>
-                  <service android:name=".NextPrayerService" android:exported="true" android:label="Next prayer" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
-                      <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/></intent-filter>
-                      <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT"/>
-                      <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="60"/>
-                  </service>
-              </application>
-          </manifest>
-          EOF
-          cat > settings.gradle.kts <<'EOF'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = "XhamiaIKRA"
-          include(":app", ":watchface")
-          EOF
-          cat > build.gradle.kts <<'EOF'
-          plugins { id("com.android.application") version "8.5.2" apply false }
-          EOF
-          cat > app/build.gradle.kts <<'EOF'
-          plugins { id("com.android.application") }
-          android {
-              namespace = "com.xhamiaikra.watch"
-              compileSdk = 34
-              defaultConfig { applicationId = "com.xhamiaikra.watch"; minSdk = 30; targetSdk = 34; versionCode = 2; versionName = "2.0" }
-              compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-          }
-          dependencies {
-              implementation("androidx.wear:wear:1.3.0")
-              implementation("androidx.wear.watchface:watchface-complications-data-source:1.2.1")
-          }
-          EOF
-          cat > watchface/build.gradle.kts <<'EOF'
-          plugins { id("com.android.application") }
-          android {
-              namespace = "com.xhamiaikra.watchface"
-              compileSdk = 34
-              defaultConfig { applicationId = "com.xhamiaikra.watch.face"; minSdk = 30; targetSdk = 34; versionCode = 1; versionName = "1.0" }
-          }
-          EOF
+          echo PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+Cjx1c2VzLWZlYXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmhhcmR3YXJlLnR5cGUud2F0Y2giLz4KPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5WSUJSQVRFIi8+Cjx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Npb24uV0FLRV9MT0NLIi8+CjxhcHBsaWNhdGlvbiBhbmRyb2lkOmxhYmVsPSJYaGFtaWEgSUtSQSIgYW5kcm9pZDp0aGVtZT0iQGFuZHJvaWQ6c3R5bGUvVGhlbWUuTWF0ZXJpYWwuTm9BY3Rpb25CYXIiPgo8bWV0YS1kYXRhIGFuZHJvaWQ6bmFtZT0iY29tLmdvb2dsZS5hbmRyb2lkLndlYXJhYmxlLnN0YW5kYWxvbmUiIGFuZHJvaWQ6dmFsdWU9InRydWUiLz4KPGFjdGl2aXR5IGFuZHJvaWQ6bmFtZT0iLk1haW5BY3Rpdml0eSIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSIgYW5kcm9pZDpzY3JlZW5PcmllbnRhdGlvbj0icG9ydHJhaXQiPjxpbnRlbnQtZmlsdGVyPjxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5hY3Rpb24uTUFJTiIvPjxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIi8+PC9pbnRlbnQtZmlsdGVyPjwvYWN0aXZpdHk+CjxzZXJ2aWNlIGFuZHJvaWQ6bmFtZT0iLk5leHRQcmF5ZXJTZXJ2aWNlIiBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIiBhbmRyb2lkOmxhYmVsPSJOZXh0IHByYXllciIgYW5kcm9pZDpwZXJtaXNzaW9uPSJjb20uZ29vZ2xlLmFuZHJvaWQud2VhcmFibGUucGVybWlzc2lvbi5CSU5EX0NPTVBMSUNBVElPTl9QUk9WSURFUiI+PGludGVudC1maWx0ZXI+PGFjdGlvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuc3VwcG9ydC53ZWFyYWJsZS5jb21wbGljYXRpb25zLkFDVElPTl9DT01QTElDQVRJT05fVVBEQVRFX1JFUVVFU1QiLz48L2ludGVudC1maWx0ZXI+PG1ldGEtZGF0YSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuc3VwcG9ydC53ZWFyYWJsZS5jb21wbGljYXRpb25zLlNVUFBPUlRFRF9UWVBFUyIgYW5kcm9pZDp2YWx1ZT0iU0hPUlRfVEVYVCIvPjxtZXRhLWRhdGEgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnN1cHBvcnQud2VhcmFibGUuY29tcGxpY2F0aW9ucy5VUERBVEVfUEVSSU9EX1NFQ09ORFMiIGFuZHJvaWQ6dmFsdWU9IjYwIi8+PC9zZXJ2aWNlPgo8L2FwcGxpY2F0aW9uPgo8L21hbmlmZXN0Pgo= | base64 -d > app/src/main/AndroidManifest.xml
+          echo cGx1Z2luTWFuYWdlbWVudCB7IHJlcG9zaXRvcmllcyB7IGdvb2dsZSgpOyBtYXZlbkNlbnRyYWwoKTsgZ3JhZGxlUGx1Z2luUG9ydGFsKCkgfSB9CmRlcGVuZGVuY3lSZXNvbHV0aW9uTWFuYWdlbWVudCB7IHJlcG9zaXRvcmllc01vZGUuc2V0KFJlcG9zaXRvcmllc01vZGUuRkFJTF9PTl9QUk9KRUNUX1JFUE9TKTsgcmVwb3NpdG9yaWVzIHsgZ29vZ2xlKCk7IG1hdmVuQ2VudHJhbCgpIH0gfQpyb290UHJvamVjdC5uYW1lID0gIlhoYW1pYUlLUkEiCmluY2x1ZGUoIjphcHAiLCAiOndhdGNoZmFjZSIpCg== | base64 -d > settings.gradle.kts
+          echo cGx1Z2lucyB7IGlkKCJjb20uYW5kcm9pZC5hcHBsaWNhdGlvbiIpIHZlcnNpb24gIjguNS4yIiBhcHBseSBmYWxzZSB9Cg== | base64 -d > build.gradle.kts
+          echo cGx1Z2lucyB7IGlkKCJjb20uYW5kcm9pZC5hcHBsaWNhdGlvbiIpIH0KYW5kcm9pZCB7IG5hbWVzcGFjZSA9ICJjb20ueGhhbWlhaWtyYS53YXRjaCI7IGNvbXBpbGVTZGsgPSAzNApkZWZhdWx0Q29uZmlnIHsgYXBwbGljYXRpb25JZCA9ICJjb20ueGhhbWlhaWtyYS53YXRjaCI7IG1pblNkayA9IDMwOyB0YXJnZXRTZGsgPSAzNDsgdmVyc2lvbkNvZGUgPSAyOyB2ZXJzaW9uTmFtZSA9ICIyLjAiIH0KY29tcGlsZU9wdGlvbnMgeyBzb3VyY2VDb21wYXRpYmlsaXR5ID0gSmF2YVZlcnNpb24uVkVSU0lPTl8xNzsgdGFyZ2V0Q29tcGF0aWJpbGl0eSA9IEphdmFWZXJzaW9uLlZFUlNJT05fMTcgfSB9CmRlcGVuZGVuY2llcyB7IGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC53ZWFyOndlYXI6MS4zLjAiKTsgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LndlYXIud2F0Y2hmYWNlOndhdGNoZmFjZS1jb21wbGljYXRpb25zLWRhdGEtc291cmNlOjEuMi4xIikgfQo= | base64 -d > app/build.gradle.kts
+          echo cGx1Z2lucyB7IGlkKCJjb20uYW5kcm9pZC5hcHBsaWNhdGlvbiIpIH0KYW5kcm9pZCB7IG5hbWVzcGFjZSA9ICJjb20ueGhhbWlhaWtyYS53YXRjaGZhY2UiOyBjb21waWxlU2RrID0gMzQKZGVmYXVsdENvbmZpZyB7IGFwcGxpY2F0aW9uSWQgPSAiY29tLnhoYW1pYWlrcmEud2F0Y2guZmFjZSI7IG1pblNkayA9IDMwOyB0YXJnZXRTZGsgPSAzNDsgdmVyc2lvbkNvZGUgPSAxOyB2ZXJzaW9uTmFtZSA9ICIxLjAiIH0gfQo= | base64 -d > watchface/build.gradle.kts
           gradle :app:assembleDebug :watchface:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
